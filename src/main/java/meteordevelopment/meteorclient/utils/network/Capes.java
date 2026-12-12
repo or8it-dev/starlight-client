@@ -22,6 +22,8 @@ import java.util.stream.Stream;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 public class Capes {
+    private static final boolean ENABLED = false;
+
     private static final String CAPE_OWNERS_URL = "https://meteorclient.com/api/capeowners";
     private static final String CAPES_URL = "https://meteorclient.com/api/capes";
 
@@ -44,6 +46,9 @@ public class Capes {
         TO_REGISTER.clear();
         TO_RETRY.clear();
         TO_REMOVE.clear();
+
+        // Meteor capes are hidden in Starlight
+        if (!ENABLED) return;
 
         MeteorExecutor.execute(() -> {
             // Cape owners

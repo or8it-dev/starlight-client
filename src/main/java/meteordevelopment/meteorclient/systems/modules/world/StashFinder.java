@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.modules.world;
 
+import meteordevelopment.meteorclient.utils.starlight.Privacy;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -318,7 +319,7 @@ public class StashFinder extends Module {
 
     private void fillTable(GuiTheme theme, WTable table) {
         for (Chunk chunk : chunks) {
-            table.add(theme.label("Pos: " + chunk.chunkPos.getMiddleBlockX() + ", " + chunk.chunkPos.getMiddleBlockZ())).padRight(10);
+            table.add(theme.label("Pos: " + Privacy.blockX(chunk.chunkPos.getMiddleBlockX()) + ", " + Privacy.blockZ(chunk.chunkPos.getMiddleBlockZ()))).padRight(10);
             table.add(theme.label("Total: " + chunk.getTotal())).padRight(10);
 
             WCheckbox visible = table.add(theme.checkbox(tracerPositions.containsKey(chunk.chunkPos))).widget();
@@ -438,7 +439,7 @@ public class StashFinder extends Module {
     }
 
     private void sendChatNotification(Chunk chunk) {
-        MutableComponent coords = Component.literal(chunk.chunkPos.getMiddleBlockX() + ", " + chunk.chunkPos.getMiddleBlockZ())
+        MutableComponent coords = Component.literal(Privacy.blockX(chunk.chunkPos.getMiddleBlockX()) + ", " + Privacy.blockZ(chunk.chunkPos.getMiddleBlockZ()))
             .setStyle(Style.EMPTY
                 .withColor(ChatFormatting.WHITE)
                 .applyFormat(ChatFormatting.UNDERLINE)
@@ -546,7 +547,7 @@ public class StashFinder extends Module {
         private final Chunk chunk;
 
         public ChunkScreen(GuiTheme theme, Chunk chunk) {
-            super(theme, "Chunk at " + chunk.chunkPos.getMiddleBlockX() + ", " + chunk.chunkPos.getMiddleBlockZ());
+            super(theme, "Chunk at " + Privacy.blockX(chunk.chunkPos.getMiddleBlockX()) + ", " + Privacy.blockZ(chunk.chunkPos.getMiddleBlockZ()));
 
             this.chunk = chunk;
         }

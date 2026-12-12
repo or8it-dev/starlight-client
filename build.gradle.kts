@@ -181,6 +181,9 @@ tasks {
             "loader_version" to libs.versions.fabric.loader.get()
         )
 
+        // Only English is maintained, leave the other translations out of the jar
+        exclude("assets/meteor-client/lang/hi_in.json", "assets/meteor-client/lang/pt_br.json", "assets/meteor-client/lang/vi_vn.json", "assets/meteor-client/lang/zh_cn.json")
+
         inputs.properties(propertyMap)
         filesMatching("fabric.mod.json") {
             expand(propertyMap)

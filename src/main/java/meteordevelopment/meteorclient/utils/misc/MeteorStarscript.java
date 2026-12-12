@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.utils.misc;
 
+import meteordevelopment.meteorclient.utils.starlight.Privacy;
 import baritone.api.BaritoneAPI;
 import baritone.api.pathing.goals.Goal;
 import baritone.api.process.IBaritoneProcess;
@@ -113,9 +114,9 @@ public class MeteorStarscript {
         ss.set("camera", new ValueMap()
             .set("pos", new ValueMap()
                 .set("_toString", () -> posString(false, true))
-                .set("x", () -> Value.number(mc.gameRenderer.mainCamera().position().x))
+                .set("x", () -> Value.number(Privacy.x(mc.gameRenderer.mainCamera().position().x)))
                 .set("y", () -> Value.number(mc.gameRenderer.mainCamera().position().y))
-                .set("z", () -> Value.number(mc.gameRenderer.mainCamera().position().z))
+                .set("z", () -> Value.number(Privacy.z(mc.gameRenderer.mainCamera().position().z)))
             )
             .set("opposite_dim_pos", new ValueMap()
                 .set("_toString", () -> posString(true, true))
@@ -155,9 +156,9 @@ public class MeteorStarscript {
 
             .set("pos", new ValueMap()
                 .set("_toString", () -> posString(false, false))
-                .set("x", () -> Value.number(mc.player != null ? mc.player.getX() : 0))
+                .set("x", () -> Value.number(mc.player != null ? Privacy.x(mc.player.getX()) : 0))
                 .set("y", () -> Value.number(mc.player != null ? mc.player.getY() : 0))
-                .set("z", () -> Value.number(mc.player != null ? mc.player.getZ() : 0))
+                .set("z", () -> Value.number(mc.player != null ? Privacy.z(mc.player.getZ()) : 0))
             )
             .set("opposite_dim_pos", new ValueMap()
                 .set("_toString", () -> posString(true, false))
@@ -196,7 +197,7 @@ public class MeteorStarscript {
 
         // Server
         ss.set("server", new ValueMap()
-            .set("_toString", () -> Value.string(Utils.getWorldName()))
+            .set("_toString", () -> Value.string(Privacy.isStreaming() ? "hidden" : Utils.getWorldName()))
             .set("tps", () -> Value.number(TickRate.INSTANCE.getTickRate()))
             .set("time", () -> Value.string(Utils.getWorldTime()))
             .set("weather", MeteorStarscript::weather)
@@ -459,6 +460,7 @@ public class MeteorStarscript {
 
     private static Value oppositeX(boolean camera) {
         double x = camera ? mc.gameRenderer.mainCamera().position().x : (mc.player != null ? mc.player.getX() : 0);
+        x = Privacy.x(x);
         Dimension dimension = PlayerUtils.getDimension();
 
         if (dimension == Dimension.Overworld) x /= 8;
@@ -469,6 +471,7 @@ public class MeteorStarscript {
 
     private static Value oppositeZ(boolean camera) {
         double z = camera ? mc.gameRenderer.mainCamera().position().z : (mc.player != null ? mc.player.getZ() : 0);
+        z = Privacy.z(z);
         Dimension dimension = PlayerUtils.getDimension();
 
         if (dimension == Dimension.Overworld) z /= 8;
@@ -553,8 +556,8 @@ public class MeteorStarscript {
         if (camera) pos = mc.gameRenderer.mainCamera().position();
         else pos = mc.player != null ? mc.player.position() : Vec3.ZERO;
 
-        double x = pos.x;
-        double z = pos.z;
+        double x = Privacy.x(pos.x);
+        double z = Privacy.z(pos.z);
 
         if (opposite) {
             Dimension dimension = PlayerUtils.getDimension();
@@ -629,10 +632,10 @@ public class MeteorStarscript {
             .set("_toString", Value.string(Names.get(blockState.getBlock())))
             .set("id", Value.string(BuiltInRegistries.BLOCK.getKey(blockState.getBlock()).toString()))
             .set("pos", Value.map(new ValueMap()
-                .set("_toString", posString(blockPos.getX(), blockPos.getY(), blockPos.getZ()))
-                .set("x", Value.number(blockPos.getX()))
+                .set("_toString", posString(Privacy.blockX(blockPos.getX()), blockPos.getY(), Privacy.blockZ(blockPos.getZ())))
+                .set("x", Value.number(Privacy.blockX(blockPos.getX())))
                 .set("y", Value.number(blockPos.getY()))
-                .set("z", Value.number(blockPos.getZ()))
+                .set("z", Value.number(Privacy.blockZ(blockPos.getZ())))
             ))
         );
     }
@@ -644,10 +647,10 @@ public class MeteorStarscript {
             .set("health", Value.number(entity instanceof LivingEntity e ? e.getHealth() : 0))
             .set("absorption", Value.number(entity instanceof LivingEntity e ? e.getAbsorptionAmount() : 0))
             .set("pos", Value.map(new ValueMap()
-                .set("_toString", posString(entity.getX(), entity.getY(), entity.getZ()))
-                .set("x", Value.number(entity.getX()))
+                .set("_toString", posString(Privacy.x(entity.getX()), entity.getY(), Privacy.z(entity.getZ())))
+                .set("x", Value.number(Privacy.x(entity.getX())))
                 .set("y", Value.number(entity.getY()))
-                .set("z", Value.number(entity.getZ()))
+                .set("z", Value.number(Privacy.z(entity.getZ())))
             ))
         );
     }

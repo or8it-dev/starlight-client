@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.systems.modules.movement.elytrafly;
 
+import meteordevelopment.meteorclient.pathing.PathManagers;
+import net.minecraft.core.BlockPos;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.entity.player.PlayerMoveEvent;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
@@ -366,6 +368,7 @@ public class ElytraFly extends Module {
     );
 
     private ElytraFlightMode currentMode = new Vanilla();
+    private boolean baritoneFlying;
 
     public ElytraFly() {
         super(Categories.Movement, "elytra-fly", "Gives you more control over your elytra.");
@@ -382,6 +385,11 @@ public class ElytraFly extends Module {
 
     @Override
     public void onDeactivate() {
+        if (baritoneFlying) {
+            PathManagers.get().stop();
+            baritoneFlying = false;
+        }
+
         if (autoPilot.get()) mc.options.keyUp.setDown(false);
 
         if (chestSwap.get() == ChestSwapMode.Always && mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
@@ -399,6 +407,7 @@ public class ElytraFly extends Module {
 
     @EventHandler
     private void onPlayerMove(PlayerMoveEvent event) {
+        if (baritoneFlying) return;
         if (!(mc.player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER))) return;
 
         currentMode.autoTakeoff();
@@ -484,30 +493,52 @@ public class ElytraFly extends Module {
         }
     }
 
+    // In the Nether, auto-pilot hands the flight to Baritone, heading the way you face
+    private boolean startBaritoneFlight() {
+        if (!autoPilot.get() || flightMode.get() == ElytraFlightModes.Pitch40 || flightMode.get() == ElytraFlightModes.Bounce) return false;
+        if (!mc.player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER)) return false;
+
+        double radians = Math.toRadians(mc.player.getYRot());
+        BlockPos target = BlockPos.containing(
+            mc.player.getX() - Math.sin(radians) * 100_000,
+            Math.clamp(mc.player.getY(), 40, 100),
+            mc.player.getZ() + Math.cos(radians) * 100_000
+        );
+
+        if (!PathManagers.get().flyTo(target)) return false;
+
+        mc.options.keyUp.setDown(false);
+        baritoneFlying = true;
+        info("Baritone is flying. Turn Elytra Fly off to stop.");
+        return true;
+    }
+
     public boolean canPacketEfly() {
-        return isActive() && flightMode.get() == ElytraFlightModes.Packet && mc.player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER) && !mc.player.onGround();
+        return !baritoneFlying && isActive() && flightMode.get() == ElytraFlightModes.Packet && mc.player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER) && !mc.player.onGround();
     }
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
+        if (baritoneFlying) return;
+        if (startBaritoneFlight()) return;
         currentMode.onTick();
     }
 
     @EventHandler
     private void onPreTick(TickEvent.Pre event) {
-        currentMode.onPreTick();
+        if (!baritoneFlying) currentMode.onPreTick();
     }
 
     @EventHandler
     private void onPacketSend(PacketEvent.Send event) {
-        currentMode.onPacketSend(event);
+        if (!baritoneFlying) currentMode.onPacketSend(event);
     }
 
     @EventHandler
     private void onPacketReceive(PacketEvent.Receive event) {
         if (event.packet instanceof ClientboundPlayerPositionPacket) currentMode.zeroAcceleration();
 
-        currentMode.onPacketReceive(event);
+        if (!baritoneFlying) currentMode.onPacketReceive(event);
     }
 
     private void onModeChanged(ElytraFlightModes mode) {

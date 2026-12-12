@@ -47,7 +47,9 @@ import java.io.File;
 import java.lang.invoke.MethodHandles;
 
 public class MeteorClient implements ClientModInitializer {
-    public static final String MOD_ID = "meteor-client";
+    public static final String MOD_ID = "starlight";
+    /** Meteor's ID. Still used for assets, the config folder and addon metadata so addons keep working. */
+    public static final String LEGACY_ID = "meteor-client";
     public static final ModMetadata MOD_META;
     public static final String NAME;
     public static final Version VERSION;
@@ -58,7 +60,7 @@ public class MeteorClient implements ClientModInitializer {
 
     public static Minecraft mc;
     public static final IEventBus EVENT_BUS = new EventBus();
-    public static final File FOLDER = FabricLoader.getInstance().getGameDir().resolve(MOD_ID).toFile();
+    public static final File FOLDER = FabricLoader.getInstance().getGameDir().resolve(LEGACY_ID).toFile();
     public static final Logger LOG;
 
     static {
@@ -187,6 +189,6 @@ public class MeteorClient implements ClientModInitializer {
     }
 
     public static Identifier identifier(String path) {
-        return Identifier.fromNamespaceAndPath(MeteorClient.MOD_ID, path);
+        return Identifier.fromNamespaceAndPath(MeteorClient.LEGACY_ID, path);
     }
 }

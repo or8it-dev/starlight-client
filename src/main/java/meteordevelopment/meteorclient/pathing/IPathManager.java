@@ -32,6 +32,15 @@ public interface IPathManager {
 
     void moveInDirection(float yaw);
 
+    /**
+     * Flies to the position with an elytra.
+     *
+     * @return false if this path manager can't fly there
+     */
+    default boolean flyTo(BlockPos pos) {
+        return false;
+    }
+
     void mine(Block... blocks);
 
     void follow(Predicate<Entity> entity);

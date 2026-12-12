@@ -132,6 +132,7 @@ public class Hud extends System<Hud> implements Iterable<HudElement> {
         register(CombatHud.INFO);
         register(MapHud.INFO);
         register(KeyboardHud.INFO);
+        register(QueueHud.INFO);
 
         // Default config
         if (isFirstInit) resetToDefaultElements();
@@ -192,20 +193,24 @@ public class Hud extends System<Hud> implements Iterable<HudElement> {
 
         int h = (int) Math.ceil(HudRenderer.INSTANCE.textHeight(true));
 
-        // Top Left
+        // Top left: client and server status
         add(MeteorTextHud.WATERMARK, 4, 4, XAnchor.Left, YAnchor.Top);
         add(MeteorTextHud.FPS, 4, 4 + h, XAnchor.Left, YAnchor.Top);
         add(MeteorTextHud.TPS, 4, 4 + h * 2, XAnchor.Left, YAnchor.Top);
         add(MeteorTextHud.PING, 4, 4 + h * 3, XAnchor.Left, YAnchor.Top);
-        add(MeteorTextHud.SPEED, 4, 4 + h * 4, XAnchor.Left, YAnchor.Top);
+        add(QueueHud.INFO, 4, 4 + h * 4, XAnchor.Left, YAnchor.Top);
 
-        // Top Right
+        // Top center: server lag warning
+        add(LagNotifierHud.INFO, 0, 4, XAnchor.Center, YAnchor.Top);
+
+        // Top right: active modules
         add(ActiveModulesHud.INFO, -4, 4, XAnchor.Right, YAnchor.Top);
 
-        // Bottom Right
-        add(MeteorTextHud.POSITION, -4, -4, XAnchor.Right, YAnchor.Bottom);
-        add(MeteorTextHud.OPPOSITE_POSITION, -4, -4 - h, XAnchor.Right, YAnchor.Bottom);
-        add(MeteorTextHud.ROTATION, -4, -4 - h * 2, XAnchor.Right, YAnchor.Bottom);
+        // Bottom left: movement and position. Bottom right is kept free for notifications.
+        add(MeteorTextHud.POSITION, 4, -4, XAnchor.Left, YAnchor.Bottom);
+        add(MeteorTextHud.OPPOSITE_POSITION, 4, -4 - h, XAnchor.Left, YAnchor.Bottom);
+        add(MeteorTextHud.ROTATION, 4, -4 - h * 2, XAnchor.Left, YAnchor.Bottom);
+        add(MeteorTextHud.SPEED, 4, -4 - h * 3, XAnchor.Left, YAnchor.Bottom);
     }
 
     @EventHandler

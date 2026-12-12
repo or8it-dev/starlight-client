@@ -53,6 +53,7 @@ public class ModulesScreen extends TabScreen {
             WVerticalList help = add(theme.verticalList()).pad(4).bottom().widget();
             help.add(theme.label("Left click - Toggle module"));
             help.add(theme.label("Right click - Open module settings"));
+            help.add(theme.label("Middle click - Add or remove favorite"));
         }
     }
 
@@ -206,13 +207,17 @@ public class ModulesScreen extends TabScreen {
             }
         }
 
-        modules.sort((o1, o2) -> String.CASE_INSENSITIVE_ORDER.compare(o1.name, o2.name));
+        modules.sort((o1, o2) -> String.CASE_INSENSITIVE_ORDER.compare(o1.title, o2.title));
 
         for (Module module : modules) {
             w.add(theme.module(module)).expandX();
         }
 
         return !modules.isEmpty();
+    }
+
+    public void refreshFavorites() {
+        if (controller != null) controller.refresh();
     }
 
     @Override

@@ -187,7 +187,7 @@ public final class FontUtils {
     }
 
     public static @Nullable InputStream builtinFontStream(String name) {
-        return FontUtils.class.getResourceAsStream("/assets/" + MeteorClient.MOD_ID + "/fonts/" + name + ".ttf");
+        return FontUtils.class.getResourceAsStream("/assets/" + MeteorClient.LEGACY_ID + "/fonts/" + name + ".ttf");
     }
 
 }

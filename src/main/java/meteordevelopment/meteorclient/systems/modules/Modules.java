@@ -175,13 +175,30 @@ public class Modules extends System<Modules> {
                 }
             }
 
-            modules.put(Pair.of(module, title), score);
+            modules.put(Pair.of(module, title), score + searchBonus(module, title, text));
         }
 
         List<Pair<Module, String>> l = new ArrayList<>(modules.keySet());
         l.sort(Comparator.comparingInt(modules::getInt));
 
         return l;
+    }
+
+    /** Lower scores sort first, so matches get negative bonuses. */
+    private int searchBonus(Module module, String title, String text) {
+        String query = text.toLowerCase(Locale.ROOT).trim();
+        if (query.isEmpty()) return 0;
+
+        String name = title.toLowerCase(Locale.ROOT);
+        int bonus = 0;
+
+        if (name.startsWith(query)) bonus -= 2000;
+        else if (name.contains(query)) bonus -= 1000;
+        else if (query.length() >= 3 && module.description.toLowerCase(Locale.ROOT).contains(query)) bonus -= 500;
+
+        if (module.favorite) bonus -= 1;
+
+        return bonus;
     }
 
     public Set<Module> searchSettingTitles(String text) {
@@ -429,6 +446,7 @@ public class Modules extends System<Modules> {
         add(new AutoWeb());
         add(new BedAura());
         add(new BowAimbot());
+        add(new PredictiveBowAimbot());
         add(new BowSpam());
         add(new Burrow());
         add(new Criticals());
@@ -524,6 +542,7 @@ public class Modules extends System<Modules> {
         add(new CameraTweaks());
         add(new Chams());
         add(new CityESP());
+        add(new CoordinateHider());
         add(new EntityOwner());
         add(new ESP());
         add(new Freecam());
@@ -570,6 +589,7 @@ public class Modules extends System<Modules> {
         add(new HighwayBuilder());
         add(new LiquidFiller());
         add(new NoGhostBlocks());
+        add(new NewChunks());
         add(new Nuker());
         add(new PacketMine());
         add(new StashFinder());
@@ -580,6 +600,8 @@ public class Modules extends System<Modules> {
         if (BaritoneUtils.IS_AVAILABLE) {
             add(new Excavator());
             add(new InfinityMiner());
+            add(new SearchAutopilot());
+            add(new TrailFollower());
         }
     }
 
@@ -589,6 +611,9 @@ public class Modules extends System<Modules> {
         add(new BetterBeacons());
         add(new BetterChat());
         add(new BookBot());
+        add(new DeathLog());
+        add(new QueueTracker());
+        add(new StreamerMode());
         add(new DiscordPresence());
         add(new InventoryTweaks());
         add(new MessageAura());

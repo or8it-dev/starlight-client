@@ -77,8 +77,12 @@ public class AddonManager {
             if (metadata.getAuthors().isEmpty()) throw new RuntimeException("Addon \"%s\" requires at least 1 author to be defined in it's fabric.mod.json. See https://fabricmc.net/wiki/documentation:fabric_mod_json_spec".formatted(addon.name));
             addon.authors = new String[metadata.getAuthors().size()];
 
-            if (metadata.containsCustomValue(MeteorClient.MOD_ID + ":color")) {
-                addon.color.parse(metadata.getCustomValue(MeteorClient.MOD_ID + ":color").getAsString());
+            // Starlight addons use "starlight:color", Meteor addons use "meteor-client:color"
+            String colorKey = MeteorClient.MOD_ID + ":color";
+            if (!metadata.containsCustomValue(colorKey)) colorKey = MeteorClient.LEGACY_ID + ":color";
+
+            if (metadata.containsCustomValue(colorKey)) {
+                addon.color.parse(metadata.getCustomValue(colorKey).getAsString());
             }
 
             int i = 0;

@@ -24,7 +24,7 @@
 2. Put the Starlight jar in your `mods` folder.
 3. Remove Meteor Client if you have it. The two cannot run together.
 
-Starlight keeps the `meteor-client` mod ID and config folder, so Meteor addons and your existing settings still work.
+Starlight's mod ID is `starlight`. It also declares that it provides `meteor-client` and keeps Meteor's config folder, so Meteor addons and your existing settings still work.
 
 ## Contributions
 - Keep the license header on all Java source files.

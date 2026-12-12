@@ -165,7 +165,7 @@ public class Config extends System<Config> {
 
     public final Setting<Boolean> chatFeedback = sgChat.add(new BoolSetting.Builder()
         .name("chat-feedback")
-        .description("Sends chat feedback when Starlight performs certain actions.")
+        .description("Shows chat messages and toggle popups when Starlight performs certain actions.")
         .defaultValue(true)
         .build()
     );

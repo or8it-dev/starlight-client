@@ -6,14 +6,17 @@
 package meteordevelopment.meteorclient.gui.themes.meteor.widgets;
 
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
+import meteordevelopment.meteorclient.gui.screens.ModulesScreen;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
 import meteordevelopment.meteorclient.gui.utils.AlignmentX;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WPressable;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.Mth;
 
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE;
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
@@ -63,6 +66,22 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
     }
 
     @Override
+    public boolean onMouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (mouseOver && click.button() == MOUSE_BUTTON_MIDDLE) {
+            module.favorite = !module.favorite;
+
+            // Refresh after this click has been handled, as it rebuilds the widgets
+            mc.execute(() -> {
+                if (mc.gui.screen() instanceof ModulesScreen screen) screen.refreshFavorites();
+            });
+
+            return true;
+        }
+
+        return super.onMouseClicked(click, doubled);
+    }
+
+    @Override
     protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
         MeteorGuiTheme theme = theme();
         double pad = pad();
@@ -90,5 +109,10 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
         }
 
         renderer.text(title, x, y + pad, theme.textColor.get(), false);
+
+        if (module.favorite) {
+            double size = theme.scale(3);
+            renderer.quad(this.x + width - size, y, size, size, theme.favoriteColor.get());
+        }
     }
 }

@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.modules.player;
 
+import meteordevelopment.meteorclient.utils.starlight.Privacy;
 import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
@@ -25,7 +26,7 @@ public class NameProtect extends Module {
     private final Setting<String> name = sgGeneral.add(new StringSetting.Builder()
         .name("name")
         .description("Name to be replaced with.")
-        .defaultValue("seasnail")
+        .defaultValue("Player")
         .visible(nameProtect::get)
         .build()
     );
@@ -37,27 +38,21 @@ public class NameProtect extends Module {
         .build()
     );
 
-    private String username = "If you see this, something is wrong.";
 
     public NameProtect() {
         super(Categories.Player, "name-protect", "Hide player names and skins.");
     }
 
-    @Override
-    public void onActivate() {
-        username = mc.getUser().getName();
-    }
-
     public String replaceName(String string) {
-        if (string != null && isActive()) {
-            return string.replace(username, name.get());
+        if (string != null && (isActive() || Privacy.isStreaming())) {
+            return string.replace(mc.getUser().getName(), name.get());
         }
 
         return string;
     }
 
     public String getName(String original) {
-        if (!name.get().isEmpty() && isActive()) {
+        if (!name.get().isEmpty() && (isActive() || Privacy.isStreaming())) {
             return name.get();
         }
 
@@ -65,6 +60,6 @@ public class NameProtect extends Module {
     }
 
     public boolean skinProtect() {
-        return isActive() && skinProtect.get();
+        return Privacy.isStreaming() || isActive() && skinProtect.get();
     }
 }

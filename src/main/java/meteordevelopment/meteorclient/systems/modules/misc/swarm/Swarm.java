@@ -5,7 +5,6 @@
 
 package meteordevelopment.meteorclient.systems.modules.misc.swarm;
 
-import com.mojang.blaze3d.Blaze3D;
 import meteordevelopment.meteorclient.events.game.GameJoinedEvent;
 import meteordevelopment.meteorclient.events.game.GameLeftEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
@@ -19,7 +18,6 @@ import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
 
-import java.net.URI;
 
 public class Swarm extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
@@ -72,9 +70,6 @@ public class Swarm extends Module {
 
         WButton stop = b.add(theme.button("Stop")).expandX().widget();
         stop.action = this::close;
-
-        WButton guide = list.add(theme.button("Guide")).expandX().widget();
-        guide.action = () -> Blaze3D.openUri(URI.create("https://github.com/MeteorDevelopment/meteor-client/wiki/Swarm-Guide"));
 
         return list;
     }

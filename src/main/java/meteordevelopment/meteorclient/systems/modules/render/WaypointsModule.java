@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.modules.render;
 
+import meteordevelopment.meteorclient.utils.starlight.Privacy;
 import meteordevelopment.meteorclient.events.game.OpenScreenEvent;
 import meteordevelopment.meteorclient.events.render.Render2DEvent;
 import meteordevelopment.meteorclient.gui.GuiTheme;
@@ -95,6 +96,8 @@ public class WaypointsModule extends Module {
 
     @EventHandler
     private void onRender2D(Render2DEvent event) {
+        if (Privacy.isStreaming()) return;
+
         TextRenderer text = TextRenderer.get();
         Vector3d center = new Vector3d(mc.getWindow().getWidth() / 2.0, mc.getWindow().getHeight() / 2.0, 0);
         int textRenderDist = textRenderDistance.get();

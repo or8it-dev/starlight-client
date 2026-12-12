@@ -1,11 +1,14 @@
 {
   "schemaVersion": 1,
   "name": "Starlight",
-  "id": "meteor-client",
+  "id": "starlight",
+  "provides": [
+    "meteor-client"
+  ],
   "version": "${version}",
   "description": "A utility mod for anarchy servers. Remixed fork of Meteor Client.",
   "authors": [
-    "void",
+    "Or8it",
     "MineGame159",
     "squidoodly",
     "seasnail"
@@ -36,9 +39,9 @@
   ],
   "accessWidener": "meteor-client.classtweaker",
   "custom": {
-    "meteor-client:build_number": "${build_number}",
-    "meteor-client:color": "108,142,255",
-    "meteor-client:commit": "${commit}",
+    "starlight:build_number": "${build_number}",
+    "starlight:color": "108,142,255",
+    "starlight:commit": "${commit}",
     "badoptimizations:cache_hooks": {
       "lightmap": "meteordevelopment.meteorclient.modintegration.BadOptimizationsHook"
     }

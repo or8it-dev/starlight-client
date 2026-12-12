@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.pathing;
 
+import net.minecraft.world.level.Level;
 import baritone.api.BaritoneAPI;
 import baritone.api.pathing.goals.Goal;
 import baritone.api.pathing.goals.GoalGetToBlock;
@@ -55,7 +56,8 @@ public class BaritonePathManager implements IPathManager {
     var baritone = BaritoneAPI.getProvider().getPrimaryBaritone();
 
     return baritone.getPathingBehavior().isPathing()
-        || baritone.getBuilderProcess().isActive();
+        || baritone.getBuilderProcess().isActive()
+        || baritone.getElytraProcess().isActive();
     }
 
     @Override
@@ -81,6 +83,18 @@ public class BaritonePathManager implements IPathManager {
         }
 
         BaritoneAPI.getProvider().getPrimaryBaritone().getCustomGoalProcess().setGoalAndPath(new GoalGetToBlock(pos));
+    }
+
+    // Baritone can only fly in the Nether
+    @Override
+    public boolean flyTo(BlockPos pos) {
+        if (mc.level == null || mc.level.dimension() != Level.NETHER) return false;
+
+        var elytra = BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess();
+        if (!elytra.isLoaded()) return false;
+
+        elytra.pathTo(pos);
+        return true;
     }
 
     @Override
