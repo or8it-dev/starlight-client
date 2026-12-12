@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "name": "Meteor Client",
+  "name": "Starlight",
   "id": "meteor-client",
   "version": "${version}",
-  "description": "Based utility mod.",
+  "description": "A utility mod for anarchy servers. Remixed fork of Meteor Client.",
   "authors": [
+    "void",
     "MineGame159",
     "squidoodly",
     "seasnail"
   ],
   "contact": {
-    "homepage": "https://meteorclient.com",
-    "issues": "https://github.com/MeteorDevelopment/meteor-client/issues",
-    "sources": "https://github.com/MeteorDevelopment/meteor-client",
-    "discord": "https://meteorclient.com/discord"
+    "homepage": "https://github.com/or8it-dev/starlight-client",
+    "issues": "https://github.com/or8it-dev/starlight-client/issues",
+    "sources": "https://github.com/or8it-dev/starlight-client"
   },
   "license": "GPL-3.0",
   "icon": "assets/meteor-client/icon.png",
@@ -37,13 +37,8 @@
   "accessWidener": "meteor-client.classtweaker",
   "custom": {
     "meteor-client:build_number": "${build_number}",
-    "meteor-client:color": "145,61,226",
+    "meteor-client:color": "108,142,255",
     "meteor-client:commit": "${commit}",
-    "modmenu": {
-      "links": {
-        "modmenu.discord": "https://meteorclient.com/discord"
-      }
-    },
     "badoptimizations:cache_hooks": {
       "lightmap": "meteordevelopment.meteorclient.modintegration.BadOptimizationsHook"
     }

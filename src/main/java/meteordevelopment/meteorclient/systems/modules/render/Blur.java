@@ -88,8 +88,8 @@ public class Blur extends Module {
     // Screens
 
     private final Setting<Boolean> meteor = sgScreens.add(new BoolSetting.Builder()
-        .name("meteor")
-        .description("Applies blur to Meteor screens.")
+        .name("starlight")
+        .description("Applies blur to Starlight screens.")
         .defaultValue(true)
         .build());
 

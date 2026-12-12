@@ -39,13 +39,13 @@ public abstract class SplashManagerMixin {
     @Unique
     private static List<String> getMeteorSplashes() {
         return List.of(
-            "Meteor on Crack!",
-            "Star Meteor Client on GitHub!",
+            "Starlight on top!",
+            "Star us on GitHub!",
             "Based utility mod.",
-            "§6MineGame159 §fbased god",
-            "§4meteorclient.com",
-            "§4Meteor on Crack!",
-            "§6Meteor on Crack!"
+            "§9Reach for the stars",
+            "§bgithub.com/or8it-dev",
+            "§9Starlight, star bright",
+            "§fRemixed from Meteor Client"
         );
     }
 

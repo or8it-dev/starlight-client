@@ -20,18 +20,18 @@ public class Main {
 
         int option = JOptionPane.showOptionDialog(
             null,
-            "To install Meteor Client you need to put it in your mods folder and run Fabric for latest Minecraft version.",
-            "Meteor Client",
+            "To install Starlight you need to put it in your mods folder and run Fabric for latest Minecraft version.",
+            "Starlight",
             JOptionPane.YES_NO_OPTION,
             JOptionPane.ERROR_MESSAGE,
             null,
-            new String[]{"Open Wiki", "Open Mods Folder"},
+            new String[]{"Open Guide", "Open Mods Folder"},
             null
         );
 
         switch (option) {
             case 0:
-                getOS().open("https://meteorclient.com/faq/installation");
+                getOS().open("https://github.com/or8it-dev/starlight-client#installation");
                 break;
             case 1: {
                 File mods = new File(getModsFolder());

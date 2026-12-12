@@ -36,7 +36,7 @@ public class ChatUtils {
         PREFIX = Component.empty()
             .setStyle(Style.EMPTY.applyFormats(ChatFormatting.GRAY))
             .append("[")
-            .append(Component.literal("Meteor").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(MeteorClient.ADDON.color.getPacked()))))
+            .append(Component.literal("Starlight").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(MeteorClient.ADDON.color.getPacked()))))
             .append("] ");
     }
 
@@ -45,7 +45,7 @@ public class ChatUtils {
     }
 
     /**
-     * Registers a custom prefix to be used when calling from a class in the specified package. When null is returned from the supplier the default Meteor prefix is used.
+     * Registers a custom prefix to be used when calling from a class in the specified package. When null is returned from the supplier the default Starlight prefix is used.
      */
     @SuppressWarnings("unused")
     public static void registerCustomPrefix(String packageName, Supplier<Component> supplier) {
