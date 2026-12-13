@@ -5,6 +5,9 @@
 
 package meteordevelopment.meteorclient.pathing;
 
+import meteordevelopment.meteorclient.utils.starlight.Notifications;
+import meteordevelopment.meteorclient.utils.player.ChatUtils;
+import meteordevelopment.meteorclient.systems.config.Config;
 import net.minecraft.world.level.Level;
 import baritone.api.BaritoneAPI;
 import baritone.api.pathing.goals.Goal;
@@ -40,6 +43,16 @@ public class BaritonePathManager implements IPathManager {
 
         // Create settings
         settings = new BaritoneSettings();
+
+        // Show Baritone's messages as popups
+        var logger = BaritoneAPI.getSettings().logger.value;
+        BaritoneAPI.getSettings().logger.value = message -> ChatUtils.baritoneMessage(message, logger);
+
+        var toaster = BaritoneAPI.getSettings().toaster.value;
+        BaritoneAPI.getSettings().toaster.value = (title, message) -> {
+            if (mc.level != null && Config.get().popupMessages.get()) Notifications.info(title.getString(), message.getString());
+            else toaster.accept(title, message);
+        };
 
         // Baritone pathing control
         BaritoneAPI.getProvider().getPrimaryBaritone().getPathingControlManager().registerProcess(new BaritoneProcess());

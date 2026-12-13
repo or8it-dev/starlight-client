@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.mixin;
 
+import meteordevelopment.meteorclient.gui.screens.ImportServersScreen;
 import meteordevelopment.meteorclient.gui.GuiThemes;
 import meteordevelopment.meteorclient.systems.config.Config;
 import meteordevelopment.meteorclient.systems.modules.Modules;
@@ -44,6 +45,11 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     @Unique
     private Button proxies;
 
+    @Unique
+    private Button importServers;
+
+    @Unique
+    private static final int IMPORT_WIDTH = 50;
     @Unique
     private static final int BUTTON_WIDTH = 75;
     @Unique
@@ -92,6 +98,27 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
 
         positionButton(accounts, accountPos, proxiesVisible && proxiesPos == accountPos, true);
         positionButton(proxies, proxiesPos, accountsVisible && accountPos == proxiesPos, false);
+
+        if (importServers == null) {
+            importServers = addRenderableWidget(
+                new Button.Builder(Component.literal("Import"), _ -> minecraft.gui.setScreen(new ImportServersScreen(GuiThemes.get())))
+                    .size(IMPORT_WIDTH, BUTTON_HEIGHT)
+                    .build()
+            );
+        }
+
+        // Next to whatever else is in the proxies corner
+        Config.ButtonPosition anchor = proxiesVisible ? proxiesPos : Config.ButtonPosition.TopRight;
+        int buttons = (proxiesVisible ? 1 : 0) + (accountsVisible && accountPos == anchor ? 1 : 0);
+        int offset = buttons * (BUTTON_WIDTH + GAP);
+
+        boolean left = anchor == Config.ButtonPosition.TopLeft || anchor == Config.ButtonPosition.BottomLeft;
+        boolean bottom = anchor == Config.ButtonPosition.BottomLeft || anchor == Config.ButtonPosition.BottomRight;
+
+        importServers.setPosition(
+            left ? MARGIN + offset : this.width - MARGIN - offset - IMPORT_WIDTH,
+            bottom ? this.height - MARGIN - BUTTON_HEIGHT : MARGIN
+        );
     }
 
     @Unique

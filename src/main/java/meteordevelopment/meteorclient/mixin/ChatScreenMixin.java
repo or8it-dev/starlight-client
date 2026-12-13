@@ -5,6 +5,11 @@
 
 package meteordevelopment.meteorclient.mixin;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.input.KeyEvent;
+import meteordevelopment.meteorclient.utils.player.ChatUtils;
+import meteordevelopment.meteorclient.pathing.BaritoneUtils;
+import com.mojang.blaze3d.platform.InputConstants;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.misc.BetterChat;
 import net.minecraft.client.gui.components.EditBox;
@@ -23,5 +28,14 @@ public abstract class ChatScreenMixin {
     @Inject(method = "init", at = @At(value = "RETURN"))
     private void onInit(CallbackInfo ci) {
         if (Modules.get().get(BetterChat.class).isInfiniteChatBox()) input.setMaxLength(Integer.MAX_VALUE);
+    }
+
+    @Inject(method = "keyPressed", at = @At("HEAD"))
+    private void onKeyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        boolean enter = event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER;
+
+        if (enter && BaritoneUtils.IS_AVAILABLE && input.getValue().trim().startsWith(BaritoneUtils.getPrefix())) {
+            ChatUtils.markBaritoneCommand();
+        }
     }
 }

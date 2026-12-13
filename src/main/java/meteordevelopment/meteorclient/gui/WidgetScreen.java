@@ -5,6 +5,9 @@
 
 package meteordevelopment.meteorclient.gui;
 
+import meteordevelopment.meteorclient.systems.hud.screens.HudEditorScreen;
+import meteordevelopment.meteorclient.gui.themes.meteor.StarlightBackground;
+import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.renderer.GuiDebugRenderer;
@@ -295,6 +298,10 @@ public abstract class WidgetScreen extends Screen {
 
         RENDERER.begin(graphics);
         RENDERER.setAlpha(animProgress);
+        // Not behind the HUD editor, the HUD has to stay visible there
+        if (theme instanceof MeteorGuiTheme meteorTheme && !(this instanceof HudEditorScreen)) {
+            StarlightBackground.render(RENDERER, meteorTheme, delta / 20);
+        }
         root.render(RENDERER, mouseX, mouseY, delta / 20);
         RENDERER.setAlpha(1);
         RENDERER.end();

@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.commands;
 
+import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import meteordevelopment.meteorclient.MeteorClient;
@@ -80,7 +81,13 @@ public class Commands {
     }
 
     public static void dispatch(String message) throws CommandSyntaxException {
-        DISPATCHER.execute(message, mc.getConnection().getSuggestionsProvider());
+        ChatUtils.beginCommand();
+
+        try {
+            DISPATCHER.execute(message, mc.getConnection().getSuggestionsProvider());
+        } finally {
+            ChatUtils.endCommand();
+        }
     }
 
     public static Command get(String name) {

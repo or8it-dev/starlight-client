@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.modules.world;
 
+import meteordevelopment.meteorclient.utils.starlight.Notifications;
 import meteordevelopment.meteorclient.utils.starlight.Privacy;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
@@ -30,7 +31,6 @@ import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.misc.Keybind;
 import meteordevelopment.meteorclient.utils.misc.text.RunnableClickEvent;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
-import meteordevelopment.meteorclient.utils.render.MeteorToast;
 import meteordevelopment.meteorclient.utils.render.RenderUtils;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
@@ -268,15 +268,9 @@ public class StashFinder extends Module {
             if (sendNotifications.get() && (!chunk.equals(prevChunk) || !chunk.countsEqual(prevChunk))) {
                 switch (notificationMode.get()) {
                     case Chat -> sendChatNotification(chunk);
-                    case Toast -> {
-                        MeteorToast toast = new MeteorToast.Builder(title).icon(Items.CHEST).text("Found Stash!").build();
-                        mc.gui.toastManager().addToast(toast);
-                    }
-                    case Both -> {
-                        sendChatNotification(chunk);
-                        MeteorToast toast = new MeteorToast.Builder(title).icon(Items.CHEST).text("Found Stash!").build();
-                        mc.gui.toastManager().addToast(toast);
-                    }
+                    case Toast -> Notifications.info(title, "Found Stash!");
+                    // The chat notification is a popup as well, one is enough
+                    case Both -> sendChatNotification(chunk);
                 }
             }
         }

@@ -44,6 +44,7 @@ public class MeteorGuiTheme extends GuiTheme {
     private final SettingGroup sgScrollbar = settings.createGroup("Scrollbar");
     private final SettingGroup sgSlider = settings.createGroup("Slider");
     private final SettingGroup sgStarscript = settings.createGroup("Starscript");
+    private final SettingGroup sgEffects = settings.createGroup("Effects");
 
     // General
 
@@ -186,6 +187,53 @@ public class MeteorGuiTheme extends GuiTheme {
     private Setting<SettingColor> color(String name, String description, SettingColor color) {
         return color(sgColors, name, description, color);
     }
+
+    public final Setting<Boolean> animations = sgEffects.add(new BoolSetting.Builder()
+        .name("animations")
+        .description("Animates windows and modules.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Boolean> clickRipple = sgEffects.add(new BoolSetting.Builder()
+        .name("click-ripple")
+        .description("Shows a ripple when you click a module.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Boolean> dimBackground = sgEffects.add(new BoolSetting.Builder()
+        .name("dim-background")
+        .description("Tints the world behind the GUI.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Boolean> starfield = sgEffects.add(new BoolSetting.Builder()
+        .name("starfield")
+        .description("Draws twinkling stars behind the GUI.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Boolean> shootingStars = sgEffects.add(new BoolSetting.Builder()
+        .name("shooting-stars")
+        .description("Draws a shooting star every few seconds.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Integer> starCount = sgEffects.add(new IntSetting.Builder()
+        .name("star-count")
+        .description("How many stars to draw.")
+        .defaultValue(90)
+        .range(0, 500)
+        .sliderRange(0, 250)
+        .visible(starfield::get)
+        .build()
+    );
+
+    public final Setting<SettingColor> headerGradient = color(sgEffects, "header-gradient", "Second color of window headers.", new SettingColor(150, 100, 255));
 
     // Widgets
 

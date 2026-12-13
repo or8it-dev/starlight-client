@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.config;
 
+import meteordevelopment.meteorclient.utils.starlight.Notifications;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.renderer.Fonts;
 import meteordevelopment.meteorclient.renderer.text.FontFace;
@@ -30,6 +31,7 @@ public class Config extends System<Config> {
     private final SettingGroup sgModules = settings.createGroup("Modules");
     private final SettingGroup sgChat = settings.createGroup("Chat");
     private final SettingGroup sgMisc = settings.createGroup("Misc");
+    private final SettingGroup sgNotifications = settings.createGroup("Notifications");
 
     // Visual
 
@@ -191,6 +193,165 @@ public class Config extends System<Config> {
         .name("use-team-color")
         .description("Uses player's team color for rendering things like esp and tracers.")
         .defaultValue(true)
+        .build()
+    );
+
+    // Notifications
+
+    public final Setting<Boolean> popupMessages = sgNotifications.add(new BoolSetting.Builder()
+        .name("popup-messages")
+        .description("Shows Starlight and Baritone messages as popups instead of in chat. Command output always stays in chat.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Boolean> clickableInChat = sgNotifications.add(new BoolSetting.Builder()
+        .name("clickable-in-chat")
+        .description("Also puts messages with something to click in chat, popups cannot be clicked.")
+        .defaultValue(true)
+        .visible(popupMessages::get)
+        .build()
+    );
+
+    public final Setting<Notifications.Corner> notificationCorner = sgNotifications.add(new EnumSetting.Builder<Notifications.Corner>()
+        .name("position")
+        .description("Which corner popups appear in.")
+        .defaultValue(Notifications.Corner.BottomRight)
+        .build()
+    );
+
+    public final Setting<Notifications.Animation> notificationAnimation = sgNotifications.add(new EnumSetting.Builder<Notifications.Animation>()
+        .name("animation")
+        .description("How popups appear and leave.")
+        .defaultValue(Notifications.Animation.Slide)
+        .build()
+    );
+
+    public final Setting<Double> notificationScale = sgNotifications.add(new DoubleSetting.Builder()
+        .name("size")
+        .description("Scales the whole popup, including text.")
+        .defaultValue(1.0)
+        .range(0.5, 3)
+        .sliderRange(0.5, 2)
+        .build()
+    );
+
+    public final Setting<Integer> notificationMinWidth = sgNotifications.add(new IntSetting.Builder()
+        .name("box-min-width")
+        .description("Smallest width of a popup.")
+        .defaultValue(180)
+        .range(0, 800)
+        .sliderRange(0, 500)
+        .build()
+    );
+
+    public final Setting<Integer> notificationMaxWidth = sgNotifications.add(new IntSetting.Builder()
+        .name("text-max-width")
+        .description("Text wider than this wraps onto a new line.")
+        .defaultValue(340)
+        .range(100, 1200)
+        .sliderRange(150, 800)
+        .build()
+    );
+
+    public final Setting<Integer> notificationPadding = sgNotifications.add(new IntSetting.Builder()
+        .name("padding")
+        .description("Space between the text and the edge of the box.")
+        .defaultValue(8)
+        .range(0, 40)
+        .sliderRange(0, 24)
+        .build()
+    );
+
+    public final Setting<Integer> notificationSpacing = sgNotifications.add(new IntSetting.Builder()
+        .name("spacing")
+        .description("Space between popups.")
+        .defaultValue(5)
+        .range(0, 40)
+        .sliderRange(0, 20)
+        .build()
+    );
+
+    public final Setting<Integer> notificationMargin = sgNotifications.add(new IntSetting.Builder()
+        .name("screen-margin")
+        .description("Distance from the edge of the screen.")
+        .defaultValue(8)
+        .range(0, 200)
+        .sliderRange(0, 60)
+        .build()
+    );
+
+    public final Setting<Double> notificationDuration = sgNotifications.add(new DoubleSetting.Builder()
+        .name("duration")
+        .description("Seconds a popup stays. Long messages stay longer.")
+        .defaultValue(3.0)
+        .range(0.5, 30)
+        .sliderRange(1, 10)
+        .build()
+    );
+
+    public final Setting<Integer> notificationMax = sgNotifications.add(new IntSetting.Builder()
+        .name("max-popups")
+        .description("Most popups on screen at once.")
+        .defaultValue(6)
+        .range(1, 20)
+        .sliderRange(1, 12)
+        .build()
+    );
+
+    public final Setting<Boolean> notificationProgressBar = sgNotifications.add(new BoolSetting.Builder()
+        .name("time-bar")
+        .description("Shows how long a popup has left.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<SettingColor> notificationBackground = sgNotifications.add(new ColorSetting.Builder()
+        .name("background-color")
+        .description("Box color.")
+        .defaultValue(new SettingColor(18, 20, 34, 225))
+        .build()
+    );
+
+    public final Setting<SettingColor> notificationTextColor = sgNotifications.add(new ColorSetting.Builder()
+        .name("text-color")
+        .description("Text color.")
+        .defaultValue(new SettingColor(255, 255, 255))
+        .build()
+    );
+
+    public final Setting<SettingColor> notificationInfoColor = sgNotifications.add(new ColorSetting.Builder()
+        .name("info-color")
+        .description("Accent of messages.")
+        .defaultValue(new SettingColor(108, 142, 255))
+        .build()
+    );
+
+    public final Setting<SettingColor> notificationWarningColor = sgNotifications.add(new ColorSetting.Builder()
+        .name("warning-color")
+        .description("Accent of warnings.")
+        .defaultValue(new SettingColor(240, 200, 80))
+        .build()
+    );
+
+    public final Setting<SettingColor> notificationErrorColor = sgNotifications.add(new ColorSetting.Builder()
+        .name("error-color")
+        .description("Accent of errors.")
+        .defaultValue(new SettingColor(235, 90, 100))
+        .build()
+    );
+
+    public final Setting<SettingColor> notificationOnColor = sgNotifications.add(new ColorSetting.Builder()
+        .name("enabled-color")
+        .description("Accent when a module turns on.")
+        .defaultValue(new SettingColor(90, 220, 130))
+        .build()
+    );
+
+    public final Setting<SettingColor> notificationOffColor = sgNotifications.add(new ColorSetting.Builder()
+        .name("disabled-color")
+        .description("Accent when a module turns off.")
+        .defaultValue(new SettingColor(235, 90, 100))
         .build()
     );
 

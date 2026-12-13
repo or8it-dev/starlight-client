@@ -90,7 +90,8 @@ public class NameHistoryCommand extends Command {
                         nameText.append(text);
                     }
 
-                    ChatUtils.sendMsg(nameText);
+                    Component result = nameText;
+                    ChatUtils.runAsCommand(() -> ChatUtils.sendMsg(result));
                 }
             });
 

@@ -84,22 +84,30 @@ public abstract class Command {
     }
 
     public void info(Component message) {
-        ChatUtils.forceNextPrefixClass(getClass());
-        ChatUtils.sendMsg(title, message);
+        ChatUtils.runAsCommand(() -> {
+            ChatUtils.forceNextPrefixClass(getClass());
+            ChatUtils.sendMsg(title, message);
+        });
     }
 
     public void info(String message, Object... args) {
-        ChatUtils.forceNextPrefixClass(getClass());
-        ChatUtils.infoPrefix(title, message, args);
+        ChatUtils.runAsCommand(() -> {
+            ChatUtils.forceNextPrefixClass(getClass());
+            ChatUtils.infoPrefix(title, message, args);
+        });
     }
 
     public void warning(String message, Object... args) {
-        ChatUtils.forceNextPrefixClass(getClass());
-        ChatUtils.warningPrefix(title, message, args);
+        ChatUtils.runAsCommand(() -> {
+            ChatUtils.forceNextPrefixClass(getClass());
+            ChatUtils.warningPrefix(title, message, args);
+        });
     }
 
     public void error(String message, Object... args) {
-        ChatUtils.forceNextPrefixClass(getClass());
-        ChatUtils.errorPrefix(title, message, args);
+        ChatUtils.runAsCommand(() -> {
+            ChatUtils.forceNextPrefixClass(getClass());
+            ChatUtils.errorPrefix(title, message, args);
+        });
     }
 }

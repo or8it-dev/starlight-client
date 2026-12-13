@@ -5,6 +5,9 @@
 
 package meteordevelopment.meteorclient.utils.player;
 
+import java.util.function.Consumer;
+import java.util.Optional;
+import meteordevelopment.meteorclient.utils.starlight.Notifications;
 import com.mojang.brigadier.StringReader;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import meteordevelopment.meteorclient.MeteorClient;
@@ -152,7 +155,78 @@ public class ChatUtils {
         if (!Config.get().deleteChatFeedback.get()) id = 0;
 
         final int finalId = id; // Intellij copes about using non-final args in lambdas
+        // Command output stays in chat, everything else becomes a popup
+        if (!isCommandOutput() && Config.get().popupMessages.get()) {
+            String title = prefixTitle != null ? prefixTitle : "Starlight";
+            String text = msg.getString();
+
+            Notifications.message(title, text, levelOf(msg), finalId != 0 ? "id:" + finalId : title + ":" + text);
+
+            if (!(Config.get().clickableInChat.get() && isClickable(msg))) return;
+        }
+
         mc.execute(() -> ((IChatHud) mc.gui.hud.getChat()).meteor$add(message, finalId));
+    }
+
+    // Routing
+
+    private static final ThreadLocal<Integer> commandDepth = ThreadLocal.withInitial(() -> 0);
+    private static long baritoneCommandUntil;
+
+    public static void beginCommand() {
+        commandDepth.set(commandDepth.get() + 1);
+    }
+
+    public static void endCommand() {
+        commandDepth.set(commandDepth.get() - 1);
+    }
+
+    /** Messages sent while running this count as command output. */
+    public static void runAsCommand(Runnable runnable) {
+        beginCommand();
+
+        try {
+            runnable.run();
+        } finally {
+            endCommand();
+        }
+    }
+
+    public static boolean isCommandOutput() {
+        return commandDepth.get() > 0;
+    }
+
+    /** Called when the player sends a Baritone command, so its reply goes to chat. */
+    public static void markBaritoneCommand() {
+        baritoneCommandUntil = java.lang.System.currentTimeMillis() + 1000;
+    }
+
+    public static void baritoneMessage(Component message, Consumer<Component> chat) {
+        if (mc.level == null || !Config.get().popupMessages.get() || java.lang.System.currentTimeMillis() < baritoneCommandUntil) {
+            chat.accept(message);
+            return;
+        }
+
+        String text = message.getString().replaceFirst("^\\[(Baritone|B)\\] ?", "");
+        Notifications.message("Baritone", text, levelOf(message), "Baritone:" + text);
+
+        if (Config.get().clickableInChat.get() && isClickable(message)) chat.accept(message);
+    }
+
+    private static boolean isClickable(Component message) {
+        return message.visit((style, _) -> style.getClickEvent() != null ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
+    }
+
+    private static Notifications.Level levelOf(Component message) {
+        TextColor red = Style.EMPTY.applyFormats(ChatFormatting.RED).getColor();
+        TextColor yellow = Style.EMPTY.applyFormats(ChatFormatting.YELLOW).getColor();
+
+        return message.visit((style, text) -> {
+            if (red.equals(style.getColor())) return Optional.of(Notifications.Level.Error);
+            if (yellow.equals(style.getColor())) return Optional.of(Notifications.Level.Warning);
+
+            return Optional.<Notifications.Level>empty();
+        }, Style.EMPTY).orElse(Notifications.Level.Info);
     }
 
     private static MutableComponent getCustomPrefix(String prefixTitle, ChatFormatting prefixColor) {

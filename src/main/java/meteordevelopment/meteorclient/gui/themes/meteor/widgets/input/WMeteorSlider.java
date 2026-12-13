@@ -40,6 +40,6 @@ public class WMeteorSlider extends WSlider implements MeteorWidget {
         MeteorGuiTheme theme = theme();
         double s = handleSize();
 
-        renderer.quad(x + valueWidth, y, s, s, GuiRenderer.CIRCLE, theme.sliderHandle.get(dragging, handleMouseOver));
+        renderer.quad(x + valueWidth, y, s, s, theme.sliderHandle.get(dragging, handleMouseOver));
     }
 }
