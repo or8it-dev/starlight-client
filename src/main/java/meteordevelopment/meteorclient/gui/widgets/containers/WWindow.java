@@ -41,6 +41,11 @@ public abstract class WWindow extends WVerticalList {
 
     private boolean propagateEventsExpanded;
 
+    /** Set when a grid decides where this window goes, instead of the saved free position. */
+    public boolean gridManaged;
+    public double gridX = Double.NaN, gridY = Double.NaN;
+    public Runnable onDrop;
+
     public WWindow(WWidget icon, String title) {
         this.icon = icon;
         this.title = title;
@@ -83,7 +88,7 @@ public abstract class WWindow extends WVerticalList {
 
     @Override
     protected void onCalculateWidgetPositions() {
-        if (id != null) {
+        if (id != null && !gridManaged) {
             WindowConfig config = theme.getWindowConfig(id);
 
             if (config.x != -1) {
@@ -105,7 +110,7 @@ public abstract class WWindow extends WVerticalList {
 
         super.onCalculateWidgetPositions();
 
-        if (moved) {
+        if (moved && !gridManaged) {
             move(movedX - x, movedY - y);
         }
     }
@@ -134,6 +139,19 @@ public abstract class WWindow extends WVerticalList {
     @Override
     protected boolean propagateEvents(WWidget widget) {
         return widget instanceof WHeader || propagateEventsExpanded;
+    }
+
+    public boolean isBeingDragged() {
+        return dragging && dragged;
+    }
+
+    public double headerHeight() {
+        return header.height;
+    }
+
+    /** Height as currently drawn, smaller while collapsed or animating. */
+    public double shownHeight() {
+        return header.height + (height - header.height) * animProgress;
     }
 
     protected abstract class WHeader extends WContainer {
@@ -209,6 +227,7 @@ public abstract class WWindow extends WVerticalList {
                 dragging = false;
 
                 if (!dragged) setExpanded(!expanded);
+                else if (gridManaged && onDrop != null) onDrop.run();
             }
 
             return false;
@@ -223,7 +242,7 @@ public abstract class WWindow extends WVerticalList {
                 movedX = x;
                 movedY = y;
 
-                if (id != null) {
+                if (id != null && !gridManaged) {
                     WindowConfig config = theme.getWindowConfig(id);
 
                     config.x = x;

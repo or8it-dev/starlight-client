@@ -124,13 +124,21 @@ public abstract class WContainer extends WWidget {
         for (Cell<?> cell : cells) {
             WWidget widget = cell.widget();
 
-            if (widget.y > windowHeight) break;
+            if (widget.y > windowHeight) {
+                if (isSortedVertically()) break;
+                continue;
+            }
             if (widget.y + widget.height <= 0) continue;
 
             if (shouldRenderWidget(widget, view)) renderWidget(widget, renderer, mouseX, mouseY, delta);
         }
 
         return false;
+    }
+
+    /** Whether rendering can stop at the first child below the screen. */
+    protected boolean isSortedVertically() {
+        return true;
     }
 
     protected void renderWidget(WWidget widget, GuiRenderer renderer, double mouseX, double mouseY, double delta) {

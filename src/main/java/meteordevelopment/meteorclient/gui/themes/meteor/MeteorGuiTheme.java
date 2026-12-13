@@ -89,6 +89,23 @@ public class MeteorGuiTheme extends GuiTheme {
         .build()
     );
 
+    public final Setting<Boolean> snapToGrid = sgGeneral.add(new BoolSetting.Builder()
+        .name("snap-to-grid")
+        .description("Snaps module windows into a grid that rearranges around them.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Integer> gridSpacing = sgGeneral.add(new IntSetting.Builder()
+        .name("grid-spacing")
+        .description("Space between module windows in the grid.")
+        .defaultValue(4)
+        .range(0, 40)
+        .sliderMax(20)
+        .visible(snapToGrid::get)
+        .build()
+    );
+
     // Colors
 
     public final Setting<SettingColor> accentColor = color("accent", "Main color of the GUI.", new SettingColor(108, 142, 255));
@@ -234,6 +251,21 @@ public class MeteorGuiTheme extends GuiTheme {
     );
 
     public final Setting<SettingColor> headerGradient = color(sgEffects, "header-gradient", "Second color of window headers.", new SettingColor(150, 100, 255));
+
+    @Override
+    public boolean gridSnapping() {
+        return snapToGrid.get();
+    }
+
+    @Override
+    public double gridGap() {
+        return scale(gridSpacing.get());
+    }
+
+    @Override
+    public Color gridColor() {
+        return accentColor.get();
+    }
 
     // Widgets
 

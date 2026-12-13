@@ -339,6 +339,20 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
         return scale(6);
     }
 
+    // Module screen grid
+
+    public boolean gridSnapping() {
+        return false;
+    }
+
+    public double gridGap() {
+        return scale(4);
+    }
+
+    public Color gridColor() {
+        return new Color(108, 142, 255);
+    }
+
     public WindowConfig getWindowConfig(String id) {
         WindowConfig config = windowConfigs.get(id);
         if (config != null) return config;
