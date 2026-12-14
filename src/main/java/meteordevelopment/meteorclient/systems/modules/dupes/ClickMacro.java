@@ -5,6 +5,10 @@
 
 package meteordevelopment.meteorclient.systems.modules.dupes;
 
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
+import meteordevelopment.meteorclient.MeteorClient;
 import java.util.ArrayList;
 import java.util.List;
 import meteordevelopment.meteorclient.events.entity.player.ContainerClickEvent;
@@ -87,7 +91,44 @@ public class ClickMacro extends Module {
             sinceLast = 0;
             info("Recording clicks.");
         }
-        else info("Recorded %d clicks.", steps.size());
+        else {
+            save();
+            info("Recorded %d clicks.", steps.size());
+        }
+    }
+
+    @Override
+    public void onActivate() {
+        if (steps.isEmpty()) load();
+    }
+
+    private Path file() {
+        return MeteorClient.FOLDER.toPath().resolve("click-macro.txt");
+    }
+
+    private void save() {
+        List<String> lines = new ArrayList<>();
+        for (Step step : steps) lines.add(step.slot() + " " + step.button() + " " + step.input().name() + " " + step.ticks());
+
+        try {
+            Files.write(file(), lines);
+        } catch (IOException e) {
+            MeteorClient.LOG.error("Failed to save click macro", e);
+        }
+    }
+
+    private void load() {
+        if (!Files.exists(file())) return;
+
+        try {
+            for (String line : Files.readAllLines(file())) {
+                String[] parts = line.split(" ");
+                if (parts.length != 4) continue;
+                steps.add(new Step(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), ContainerInput.valueOf(parts[2]), Integer.parseInt(parts[3])));
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            MeteorClient.LOG.error("Failed to load click macro", e);
+        }
     }
 
     public void play() {

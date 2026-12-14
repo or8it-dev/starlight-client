@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.modules.dupes;
 
+import meteordevelopment.meteorclient.events.world.TickEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -63,6 +64,16 @@ public class PacketDelay extends Module {
         .build()
     );
 
+    private final Setting<Integer> autoRelease = sgGeneral.add(new IntSetting.Builder()
+        .name("auto-release")
+        .description("Releases by itself this many ticks after it starts holding. 0 turns this off.")
+        .defaultValue(0)
+        .range(0, 400)
+        .sliderRange(0, 400)
+        .build()
+    );
+
+    private int holding;
     private final List<Packet<?>> held = new ArrayList<>();
     private volatile boolean sending;
 
@@ -110,6 +121,15 @@ public class PacketDelay extends Module {
     private void discard() {
         synchronized (held) {
             held.clear();
+        }
+    }
+
+    @EventHandler
+    private void onTick(TickEvent.Post event) {
+        if (held.isEmpty()) holding = 0;
+        else if (autoRelease.get() > 0 && ++holding >= autoRelease.get()) {
+            holding = 0;
+            release();
         }
     }
 

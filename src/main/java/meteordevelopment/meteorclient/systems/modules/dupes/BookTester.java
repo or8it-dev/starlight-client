@@ -81,6 +81,7 @@ public class BookTester extends Module {
             return;
         }
 
+        DupeKeys.snapshot();
         int slot = mc.player.getInventory().getSelectedSlot();
         String alphabet = newlines.get() ? "abcdefghij \n\u00a7klmnor" : "abcdefghijklmnopqrstuvwxyz ";
 
@@ -102,14 +103,25 @@ public class BookTester extends Module {
                 InvUtils.swap(next, false);
                 mc.player.connection.send(new ServerboundSetCarriedItemPacket(next));
             }
-            case Disconnect -> mc.player.connection.handleDisconnect(new ClientboundDisconnectPacket(Component.literal("[Book Tester]")));
+            case Disconnect -> leave();
+            case DropInventory -> DupeKeys.dropInventory();
+            case DropInventoryThenLeave -> {
+                DupeKeys.dropInventory();
+                leave();
+            }
         }
+    }
+
+    private void leave() {
+        mc.player.connection.handleDisconnect(new ClientboundDisconnectPacket(Component.literal("[Book Tester]")));
     }
 
     public enum FollowUp {
         Nothing,
         Drop,
         SwitchSlot,
-        Disconnect
+        Disconnect,
+        DropInventory,
+        DropInventoryThenLeave
     }
 }

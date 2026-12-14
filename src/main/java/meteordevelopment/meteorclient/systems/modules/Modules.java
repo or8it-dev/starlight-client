@@ -453,6 +453,14 @@ public class Modules extends System<Modules> {
         add(new ProjectileWarning());
         add(new PanicPearl());
         add(new KillAuraPlus());
+        add(new TriggerBot());
+        add(new AutoShield());
+        add(new CrystalGuard());
+        add(new PearlWarning());
+        add(new AutoMace());
+        add(new WTap());
+        add(new TargetStrafe());
+        add(new ExplosionWarning());
         add(new Burrow());
         add(new Criticals());
         add(new CrystalAura());
@@ -630,6 +638,9 @@ public class Modules extends System<Modules> {
         add(new DropSwap());
         add(new ShulkerRace());
         add(new DupeDetector());
+        add(new CloseRace());
+        add(new SwapSpam());
+        add(new DropLog());
     }
 
     private void initMisc() {

@@ -47,7 +47,15 @@ public class TimedDisconnect extends Module {
         .build()
     );
 
+    private final Setting<Boolean> dropFirst = sgGeneral.add(new BoolSetting.Builder()
+        .name("drop-inventory")
+        .description("Drops everything you carry right before leaving.")
+        .defaultValue(false)
+        .build()
+    );
+
     private int timer = -1;
+    private boolean leaving;
 
     public TimedDisconnect() {
         super(Categories.Dupes, "timed-disconnect", "Leaves the server a set number of ticks after an action.");
@@ -67,7 +75,7 @@ public class TimedDisconnect extends Module {
 
     @EventHandler
     private void onPacketSent(PacketEvent.Sent event) {
-        if (timer >= 0) return;
+        if (timer >= 0 || leaving) return;
 
         boolean matches = switch (trigger.get()) {
             case Keybind -> false;
@@ -89,7 +97,12 @@ public class TimedDisconnect extends Module {
 
     private void disconnect() {
         timer = -1;
-        if (mc.player == null) return;
+        if (mc.player == null || leaving) return;
+
+        // Dropping sends clicks, which must not start this again
+        leaving = true;
+        if (dropFirst.get()) DupeKeys.dropInventory();
+        leaving = false;
 
         toggle();
         mc.player.connection.handleDisconnect(new ClientboundDisconnectPacket(Component.literal("[Timed Disconnect]")));

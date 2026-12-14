@@ -78,7 +78,7 @@ public class DupeDetector extends Module {
         joinTimer = -1;
     }
 
-    private void snapshot() {
+    void snapshot() {
         if (!DupeKeys.usable()) return;
 
         Map<String, Map<String, Integer>> all = load();

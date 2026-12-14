@@ -48,6 +48,7 @@ public class DropSwap extends Module {
 
     private void race() {
         if (!DupeKeys.usable()) return;
+        DupeKeys.snapshot();
 
         for (int i = 0; i < repeat.get(); i++) {
             if (order.get() == Order.SwapThenDrop) {

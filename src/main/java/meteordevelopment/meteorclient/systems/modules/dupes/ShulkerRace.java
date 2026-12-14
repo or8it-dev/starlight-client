@@ -49,6 +49,13 @@ public class ShulkerRace extends Module {
         .build()
     );
 
+    private final Setting<Boolean> autoStep = sgGeneral.add(new BoolSetting.Builder()
+        .name("auto-step")
+        .description("Raises take-after by one after every attempt, so you can find the right tick.")
+        .defaultValue(false)
+        .build()
+    );
+
     private BlockPos target;
     private int containerId;
     private int elapsed = -1;
@@ -74,6 +81,7 @@ public class ShulkerRace extends Module {
             return;
         }
 
+        DupeKeys.snapshot();
         containerId = menu.containerId;
         elapsed = 0;
         taken = false;
@@ -93,6 +101,10 @@ public class ShulkerRace extends Module {
 
         if (mc.level.getBlockState(target).isAir() || elapsed > 200) {
             elapsed = -1;
+            if (autoStep.get()) {
+                takeAfter.set(takeAfter.get() >= 40 ? 0 : takeAfter.get() + 1);
+                info("Next try takes after %d ticks.", takeAfter.get());
+            }
             return;
         }
 
