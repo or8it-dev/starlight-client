@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.modules.combat;
 
+import meteordevelopment.meteorclient.events.entity.player.ReleaseUsingItemEvent;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.mixin.CrossbowItemAccessor;
@@ -25,6 +26,7 @@ import meteordevelopment.meteorclient.utils.player.Rotations;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -154,6 +156,51 @@ public class PredictiveBowAimbot extends Module {
         .build()
     );
 
+    private final Setting<Boolean> turnPrediction = sgPrediction.add(new BoolSetting.Builder()
+        .name("turn-prediction")
+        .description("Follows the curve of targets that are circling or turning.")
+        .defaultValue(true)
+        .visible(targetVelocity::get)
+        .build()
+    );
+
+    private final Setting<Boolean> antiStrafe = sgPrediction.add(new BoolSetting.Builder()
+        .name("anti-strafe")
+        .description("Aims near the middle of a target that keeps switching direction.")
+        .defaultValue(true)
+        .visible(targetVelocity::get)
+        .build()
+    );
+
+    private final Setting<Boolean> jumpPrediction = sgPrediction.add(new BoolSetting.Builder()
+        .name("jump-prediction")
+        .description("Expects a target that keeps jumping to jump again when it lands.")
+        .defaultValue(true)
+        .visible(targetVelocity::get)
+        .build()
+    );
+
+    private final Setting<Boolean> exactRelease = sgPrediction.add(new BoolSetting.Builder()
+        .name("exact-release")
+        .description("Sends the newest aim to the server right before the arrow leaves.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Boolean> autoRelease = sgGeneral.add(new BoolSetting.Builder()
+        .name("auto-release")
+        .description("Fires by itself once the bow is fully drawn and there is a shot.")
+        .defaultValue(false)
+        .build()
+    );
+
+    private final Setting<Boolean> otherParts = sgGeneral.add(new BoolSetting.Builder()
+        .name("try-other-parts")
+        .description("Aims at the head or feet if the chosen part is behind a block.")
+        .defaultValue(true)
+        .build()
+    );
+
     private final Setting<Boolean> checkPath = sgPrediction.add(new BoolSetting.Builder()
         .name("check-path")
         .description("Skips targets when a block is in the way of the arrow's arc.")
@@ -189,6 +236,14 @@ public class PredictiveBowAimbot extends Module {
     private static class Track {
         private Vec3 lastPos;
         private Vec3 velocity = Vec3.ZERO;
+        private Vec3 lastDelta = Vec3.ZERO;
+        /** Radians per tick the movement direction is turning. */
+        private double turn;
+        /** Goes up when the target reverses direction, fades while it keeps going. */
+        private double strafing;
+        private Vec3 average = Vec3.ZERO;
+        private int ticksSinceJump = 1000;
+        private int jumps;
 
         private Track(Vec3 pos) {
             this.lastPos = pos;
@@ -206,6 +261,7 @@ public class PredictiveBowAimbot extends Module {
     private boolean wasPathing;
     private Entity target;
     private AABB predictedBox;
+    private Shot lastShot;
 
     public PredictiveBowAimbot() {
         super(Categories.Combat, "predictive-bow-aimbot", "Aims your bow or crossbow, accounting for your movement, the target's movement, gravity, drag and ping.");
@@ -226,6 +282,7 @@ public class PredictiveBowAimbot extends Module {
         selfVelocity = Vec3.ZERO;
         target = null;
         predictedBox = null;
+        lastShot = null;
         resumePathing();
     }
 
@@ -256,6 +313,7 @@ public class PredictiveBowAimbot extends Module {
             if (mc.player.isUsingItem() && power < 0.1f) {
                 target = null;
                 predictedBox = null;
+                lastShot = null;
                 return;
             }
 
@@ -288,6 +346,7 @@ public class PredictiveBowAimbot extends Module {
         }
 
         predictedBox = shot == null ? null : shot.predictedBox();
+        lastShot = shot;
 
         if (shot == null || !mc.options.keyUse.isDown()) {
             resumePathing();
@@ -305,7 +364,17 @@ public class PredictiveBowAimbot extends Module {
             mc.player.setXRot((float) shot.pitch());
         } else {
             Rotations.rotate(shot.yaw(), shot.pitch(), 50);
+            if (autoRelease.get() && mc.player.isUsingItem() && mc.player.getTicksUsingItem() >= 20) mc.gameMode.releaseUsingItem(mc.player);
         }
+    }
+
+    @EventHandler
+    private void onRelease(ReleaseUsingItemEvent event) {
+        if (!exactRelease.get() || lastShot == null) return;
+        if (mc.player.getUseItem().getItem() != Items.BOW) return;
+
+        // The server fires with the last rotation it got, so send it just before the release packet
+        mc.player.connection.send(new ServerboundMovePlayerPacket.Rot((float) lastShot.yaw(), (float) lastShot.pitch(), mc.player.onGround(), mc.player.horizontalCollision));
     }
 
     @EventHandler
@@ -351,6 +420,8 @@ public class PredictiveBowAimbot extends Module {
                 continue;
             }
 
+            analyse(entity, track, delta);
+
             // Smooth horizontal speed only, vertical speed changes every tick because of gravity
             double keep = smoothing.get();
             track.velocity = new Vec3(
@@ -359,6 +430,32 @@ public class PredictiveBowAimbot extends Module {
                 track.velocity.z * keep + delta.z * (1 - keep)
             );
         }
+    }
+
+    /** Picks up turning, strafing back and forth, and repeated jumping. */
+    private void analyse(Entity entity, Track track, Vec3 delta) {
+        Vec3 now = new Vec3(delta.x, 0, delta.z);
+        Vec3 before = new Vec3(track.lastDelta.x, 0, track.lastDelta.z);
+        double turned = 0;
+
+        if (now.lengthSqr() > 0.002 && before.lengthSqr() > 0.002) {
+            double angle = Math.atan2(before.x * now.z - before.z * now.x, before.x * now.x + before.z * now.z);
+            if (Math.abs(angle) > 2) track.strafing = Math.min(track.strafing + 1, 3);
+            else turned = angle;
+        }
+
+        track.turn = track.turn * 0.7 + turned * 0.3;
+        track.strafing *= 0.93;
+        track.average = track.average.scale(0.85).add(now.scale(0.15));
+
+        track.ticksSinceJump++;
+        if (delta.y > 0.3 && track.lastDelta.y <= 0.05) {
+            track.jumps = track.ticksSinceJump < 20 ? track.jumps + 1 : 1;
+            track.ticksSinceJump = 0;
+        }
+        else if (track.ticksSinceJump > 20) track.jumps = 0;
+
+        track.lastDelta = delta;
     }
 
     private boolean isValidTarget(Entity entity) {
@@ -377,6 +474,19 @@ public class PredictiveBowAimbot extends Module {
     // Solving
 
     private Shot solve(Entity entity, double speed, Vec3 inherited) {
+        Shot shot = solve(entity, speed, inherited, aimAt.get());
+        if (shot != null || !otherParts.get()) return shot;
+
+        for (Target part : Target.values()) {
+            if (part == aimAt.get()) continue;
+            shot = solve(entity, speed, inherited, part);
+            if (shot != null) return shot;
+        }
+
+        return null;
+    }
+
+    private Shot solve(Entity entity, double speed, Vec3 inherited, Target part) {
         Vec3 origin = mc.player.getEyePosition().add(0, -0.1, 0);
         double drag = mc.player.isUnderWater() ? WATER_DRAG : AIR_DRAG;
 
@@ -387,37 +497,22 @@ public class PredictiveBowAimbot extends Module {
             lead = Math.max(lead, 0);
         }
 
-        double heightOffset = switch (aimAt.get()) {
+        double heightOffset = switch (part) {
             case Head -> entity.getEyeHeight();
             case Body -> entity.getBbHeight() / 2;
             case Feet -> 0.1;
         };
 
-        Track track = tracks.get(entity);
-        Vec3 velocity = targetVelocity.get() && track != null ? track.velocity : Vec3.ZERO;
-
-        // Predicted position of the target, one tick at a time
-        Vec3 feet = entity.position();
-        AABB box = entity.getBoundingBox();
-        double vy = velocity.y;
-
-        for (int i = 0; i < lead; i++) {
-            Vec3 move = step(entity, box, velocity.x, vy, velocity.z);
-            feet = feet.add(move);
-            box = box.move(move);
-            vy = nextVerticalSpeed(entity, vy, move.y);
-        }
+        Motion motion = new Motion(entity, targetVelocity.get() ? tracks.get(entity) : null);
+        for (int i = 0; i < lead; i++) motion.tick();
 
         double previousError = Double.MAX_VALUE;
-        Vec3 previousAim = feet.add(0, heightOffset, 0);
+        Vec3 previousAim = motion.feet.add(0, heightOffset, 0);
 
         for (int tick = 1; tick <= 120; tick++) {
-            Vec3 move = step(entity, box, velocity.x, vy, velocity.z);
-            feet = feet.add(move);
-            box = box.move(move);
-            vy = nextVerticalSpeed(entity, vy, move.y);
+            motion.tick();
 
-            Vec3 aim = feet.add(0, heightOffset, 0);
+            Vec3 aim = motion.feet.add(0, heightOffset, 0);
             Vec3 launch = requiredVelocity(origin, aim, tick, drag).subtract(inherited);
             double error = launch.length() - speed;
 
@@ -439,7 +534,7 @@ public class PredictiveBowAimbot extends Module {
                 double yaw = Math.toDegrees(Math.atan2(-direction.x, direction.z));
                 double pitch = -Math.toDegrees(Math.asin(Math.clamp(direction.y, -1.0, 1.0)));
 
-                return new Shot(yaw, pitch, box);
+                return new Shot(yaw, pitch, motion.box);
             }
 
             previousError = error;
@@ -447,6 +542,72 @@ public class PredictiveBowAimbot extends Module {
         }
 
         return null;
+    }
+
+    /** Where a target will be, simulated one tick at a time. */
+    private class Motion {
+        private final Entity entity;
+        private final boolean jumping;
+        private Vec3 feet;
+        private AABB box;
+        private double x, y, z, turn;
+        private int turningTicks = 20;
+        private boolean grounded;
+
+        private Motion(Entity entity, Track track) {
+            this.entity = entity;
+            feet = entity.position();
+            box = entity.getBoundingBox();
+            grounded = entity.onGround();
+
+            if (track == null) {
+                jumping = false;
+                return;
+            }
+
+            jumping = jumpPrediction.get() && track.jumps >= 2;
+            x = track.velocity.x;
+            y = track.velocity.y;
+            z = track.velocity.z;
+
+            if (antiStrafe.get() && track.strafing > 1.2) {
+                // It will probably turn back before the arrow arrives
+                x = track.average.x * 0.5;
+                z = track.average.z * 0.5;
+            }
+            else if (turnPrediction.get() && Math.abs(track.turn) > 0.02) turn = track.turn;
+        }
+
+        private void tick() {
+            // Only follow a curve for a second, nobody circles forever
+            if (turn != 0 && turningTicks-- > 0) {
+                double cos = Math.cos(turn), sin = Math.sin(turn);
+                double rotated = x * cos - z * sin;
+                z = x * sin + z * cos;
+                x = rotated;
+            }
+
+            if (jumping && grounded) y = 0.42;
+
+            double wanted = y;
+            Vec3 move = step(entity, box, x, y, z);
+
+            // Walk up slabs and stairs like the real entity does
+            boolean blocked = Math.abs(move.x - x) > 1.0E-6 || Math.abs(move.z - z) > 1.0E-6;
+            if (blocked && grounded && wanted <= 0) {
+                Vec3 up = step(entity, box, 0, 0.6, 0);
+                Vec3 across = step(entity, box.move(up), x, 0, z);
+                if (across.horizontalDistanceSqr() > move.horizontalDistanceSqr()) {
+                    Vec3 down = step(entity, box.move(up).move(across), 0, -up.y, 0);
+                    move = up.add(across).add(down);
+                }
+            }
+
+            feet = feet.add(move);
+            box = box.move(move);
+            grounded = wanted < 0 ? move.y > wanted + 1.0E-6 : wanted == 0 && grounded;
+            y = nextVerticalSpeed(entity, wanted, move.y);
+        }
     }
 
     /** The velocity an arrow needs at launch to be at {@code aim} after {@code ticks} ticks. */
@@ -471,8 +632,7 @@ public class PredictiveBowAimbot extends Module {
         // Gliding, swimming and floating targets keep their vertical speed
         if (entity.isInWater() || entity.isNoGravity() || (entity instanceof LivingEntity living && living.isFallFlying())) return current;
 
-        // Standing on something, or just landed
-        if (entity.onGround() && current >= -0.1 && current <= 0.1) return 0;
+        // Just landed
         if (current < 0 && moved > current + 1.0E-6) return 0;
 
         return (current - ENTITY_GRAVITY) * ENTITY_DRAG;
@@ -502,6 +662,7 @@ public class PredictiveBowAimbot extends Module {
     }
 
     private void reset() {
+        lastShot = null;
         target = null;
         predictedBox = null;
         tracks.clear();

@@ -10,6 +10,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.entity.DropItemsEvent;
+import meteordevelopment.meteorclient.events.entity.player.ReleaseUsingItemEvent;
 import meteordevelopment.meteorclient.events.entity.player.ContainerClickEvent;
 import meteordevelopment.meteorclient.events.entity.player.*;
 import meteordevelopment.meteorclient.mixininterface.IMultiPlayerGameMode;
@@ -61,6 +62,11 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode {
     private void onDrop(LocalPlayer player, boolean all, CallbackInfo ci) {
         if (MeteorClient.EVENT_BUS.post(DropItemsEvent.get(player.getMainHandItem())).isCancelled())
             ci.cancel();
+    }
+
+    @Inject(method = "releaseUsingItem", at = @At("HEAD"))
+    private void onReleaseUsingItem(Player player, CallbackInfo ci) {
+        MeteorClient.EVENT_BUS.post(ReleaseUsingItemEvent.get());
     }
 
     @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)

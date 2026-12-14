@@ -450,6 +450,9 @@ public class Modules extends System<Modules> {
         add(new BowAimbot());
         add(new PredictiveBowAimbot());
         add(new BowSpam());
+        add(new ProjectileWarning());
+        add(new PanicPearl());
+        add(new KillAuraPlus());
         add(new Burrow());
         add(new Criticals());
         add(new CrystalAura());
@@ -466,6 +469,7 @@ public class Modules extends System<Modules> {
 
     private void initPlayer() {
         add(new AirPlace());
+        add(new GearAlert());
         add(new AntiAFK());
         add(new AntiHunger());
         add(new AutoEat());
@@ -504,6 +508,11 @@ public class Modules extends System<Modules> {
         add(new AntiVoid());
         add(new AutoJump());
         add(new AutoWalk());
+        add(new VelocityPlus());
+        add(new SpeedPlus());
+        add(new ScaffoldPlus());
+        add(new NoFallPlus());
+        add(new ElytraGuard());
         add(new AutoWasp());
         add(new Blink());
         add(new ClickTP());
@@ -576,6 +585,7 @@ public class Modules extends System<Modules> {
 
     private void initWorld() {
         add(new Ambience());
+        add(new AutoTorch());
         add(new AutoBreed());
         add(new AutoBrewer());
         add(new AutoMount());
@@ -624,6 +634,10 @@ public class Modules extends System<Modules> {
 
     private void initMisc() {
         add(new AntiPacketKick());
+        add(new AutoLogin());
+        add(new ChatFilter());
+        add(new AutoReply());
+        add(new RubberbandAlert());
         add(new AutoReconnect());
         add(new BetterBeacons());
         add(new BetterChat());
