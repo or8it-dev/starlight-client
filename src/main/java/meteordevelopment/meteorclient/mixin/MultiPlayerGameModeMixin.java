@@ -10,6 +10,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.entity.DropItemsEvent;
+import meteordevelopment.meteorclient.events.entity.player.ContainerClickEvent;
 import meteordevelopment.meteorclient.events.entity.player.*;
 import meteordevelopment.meteorclient.mixininterface.IMultiPlayerGameMode;
 import meteordevelopment.meteorclient.systems.modules.Modules;
@@ -72,6 +73,9 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode {
             if (MeteorClient.EVENT_BUS.post(DropItemsEvent.get(player.containerMenu.getCarried())).isCancelled())
                 ci.cancel();
         }
+
+        if (!ci.isCancelled() && MeteorClient.EVENT_BUS.post(ContainerClickEvent.get(containerId, slotNum, buttonNum, containerInput)).isCancelled())
+            ci.cancel();
     }
 
     @Inject(method = "startDestroyBlock", at = @At("HEAD"), cancellable = true)

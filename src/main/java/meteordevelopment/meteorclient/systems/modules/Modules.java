@@ -26,6 +26,7 @@ import meteordevelopment.meteorclient.systems.System;
 import meteordevelopment.meteorclient.systems.Systems;
 import meteordevelopment.meteorclient.systems.config.Config;
 import meteordevelopment.meteorclient.systems.modules.combat.*;
+import meteordevelopment.meteorclient.systems.modules.dupes.*;
 import meteordevelopment.meteorclient.systems.modules.misc.*;
 import meteordevelopment.meteorclient.systems.modules.misc.swarm.Swarm;
 import meteordevelopment.meteorclient.systems.modules.movement.*;
@@ -82,6 +83,7 @@ public class Modules extends System<Modules> {
         initRender();
         initWorld();
         initMisc();
+        initDupes();
     }
 
     @Override
@@ -603,6 +605,21 @@ public class Modules extends System<Modules> {
             add(new SearchAutopilot());
             add(new TrailFollower());
         }
+    }
+
+    private void initDupes() {
+        add(new GuiTools());
+        add(new PacketDelay());
+        add(new TimedDisconnect());
+        add(new ClickMacro());
+        add(new FrameDupe());
+        add(new MountDupe());
+        add(new BookTester());
+        add(new BundleClicker());
+        add(new ClickMultiplier());
+        add(new DropSwap());
+        add(new ShulkerRace());
+        add(new DupeDetector());
     }
 
     private void initMisc() {
