@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
-/** Hold Shift and F, then left click a player to add them to your friends. */
+/** Hold Shift and F, then left click a player to add or remove them as a friend. */
 public class ClickFriend {
     private static final double RANGE = 64;
 
@@ -51,8 +51,12 @@ public class ClickFriend {
         event.cancel();
         String name = player.getName().getString();
 
-        if (Friends.get().add(new Friend(player))) Notifications.info("Friends", "Added " + name + " as a friend.");
-        else Notifications.info("Friends", name + " is already your friend.");
+        Friend friend = Friends.get().get(player);
+
+        if (friend == null) {
+            if (Friends.get().add(new Friend(player))) Notifications.info("Friends", "Added " + name + " as a friend.");
+        }
+        else if (Friends.get().remove(friend)) Notifications.info("Friends", "Removed " + name + " from your friends.");
     }
 
     private static boolean shiftDown() {
