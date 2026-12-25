@@ -214,7 +214,7 @@ public class ChatUtils {
     }
 
     private static boolean isClickable(Component message) {
-        return message.visit((style, _) -> style.getClickEvent() != null ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
+        return message.visit((style, _) -> style.getClickEvent() != null ? Optional.of(true) : Optional.empty(), false, Style.EMPTY).orElse(false);
     }
 
     private static Notifications.Level levelOf(Component message) {
@@ -226,7 +226,7 @@ public class ChatUtils {
             if (yellow.equals(style.getColor())) return Optional.of(Notifications.Level.Warning);
 
             return Optional.<Notifications.Level>empty();
-        }, Style.EMPTY).orElse(Notifications.Level.Info);
+        }, Notifications.Level.Info, Style.EMPTY).orElse(Notifications.Level.Info);
     }
 
     private static MutableComponent getCustomPrefix(String prefixTitle, ChatFormatting prefixColor) {

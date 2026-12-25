@@ -27,7 +27,6 @@ import meteordevelopment.meteorclient.utils.misc.NbtUtils;
 import meteordevelopment.meteorclient.utils.misc.input.Input;
 import meteordevelopment.meteorclient.utils.render.DisplayItemUtils;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Items;
 import org.apache.commons.lang3.SystemUtils;
 import org.jspecify.annotations.NonNull;
@@ -565,7 +564,7 @@ public class ModulesScreen extends TabScreen {
                 else if (mouseY < gridTop() + theme.scale(20)) targetScroll -= delta * theme.scale(700);
             }
 
-            targetScroll = Mth.clamp(targetScroll, 0, max);
+            targetScroll = Math.clamp(targetScroll, 0, max);
             scroll += (targetScroll - scroll) * Math.min(1, delta * 18);
             if (Math.abs(targetScroll - scroll) < 0.5) scroll = targetScroll;
         }

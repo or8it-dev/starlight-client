@@ -101,7 +101,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
 
         if (importServers == null) {
             importServers = addRenderableWidget(
-                new Button.Builder(Component.literal("Import"), _ -> minecraft.gui.setScreen(new ImportServersScreen(GuiThemes.get())))
+                Button.builder(Component.literal("Import"), _ -> minecraft.gui.setScreen(new ImportServersScreen(GuiThemes.get())))
                     .size(IMPORT_WIDTH, BUTTON_HEIGHT)
                     .build()
             );
