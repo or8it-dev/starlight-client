@@ -14,7 +14,6 @@ import meteordevelopment.meteorclient.gui.widgets.pressable.WPressable;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Mth;
 
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE;
@@ -89,8 +88,8 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
         double pad = pad();
         boolean animate = theme.animations.get();
 
-        hoverProgress = animate ? Mth.clamp(hoverProgress + delta * 8 * (mouseOver ? 1 : -1), 0, 1) : (mouseOver ? 1 : 0);
-        activeProgress = animate ? Mth.clamp(activeProgress + delta * 6 * (module.isActive() ? 1 : -1), 0, 1) : (module.isActive() ? 1 : 0);
+        hoverProgress = animate ? Math.clamp(hoverProgress + delta * 8 * (mouseOver ? 1 : -1), 0, 1) : (mouseOver ? 1 : 0);
+        activeProgress = animate ? Math.clamp(activeProgress + delta * 6 * (module.isActive() ? 1 : -1), 0, 1) : (module.isActive() ? 1 : 0);
 
         double hover = 1 - Math.pow(1 - hoverProgress, 3);
         double active = 1 - Math.pow(1 - activeProgress, 3);

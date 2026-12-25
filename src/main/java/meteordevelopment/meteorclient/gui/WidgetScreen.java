@@ -26,7 +26,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.apache.commons.lang3.SystemUtils;
 import org.jspecify.annotations.NonNull;
 import org.lwjgl.sdl.SDLMouse;
@@ -268,9 +267,9 @@ public abstract class WidgetScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
         if (this.minecraft.level == null) {
-            this.extractPanorama(graphics, deltaTicks);
+            this.extractPanorama(graphics);
         }
     }
 
@@ -280,7 +279,7 @@ public abstract class WidgetScreen extends Screen {
         mouseY *= s;
 
         animProgress += (delta / 20 * 14) * (closing ? -1 : 1);
-        animProgress = Mth.clamp(animProgress, 0, 1);
+        animProgress = Math.clamp(animProgress, 0, 1);
 
         if (closing && (animProgress == 0 || parent != null)) {
             closeInternal();
@@ -361,8 +360,11 @@ public abstract class WidgetScreen extends Screen {
             }
 
             if (onClose) {
-                double restoreX = mc.mouseHandler.xpos();
-                double restoreY = mc.mouseHandler.ypos();
+                var window = mc.getWindow();
+                double scaleX = window.getScreenWidth() / (double) window.getGuiScaledWidth();
+                double scaleY = window.getScreenHeight() / (double) window.getGuiScaledHeight();
+                double restoreX = mc.mouseHandler.getScaledXPos(window) * scaleX;
+                double restoreY = mc.mouseHandler.getScaledYPos(window) * scaleY;
 
                 taskAfterRender = () -> {
                     locked = true;
@@ -370,7 +372,7 @@ public abstract class WidgetScreen extends Screen {
 
                     // Restore mouse position to where it was when the screen was closed
                     if (parent != null) {
-                        SDLMouse.SDL_WarpMouseInWindow(mc.getWindow().handle(), (float) restoreX, (float) restoreY);
+                        SDLMouse.SDL_WarpMouseInWindow(window.handle(), (float) restoreX, (float) restoreY);
                     }
 
                     mc.textInputManager().stopTextInput(this);
@@ -451,8 +453,11 @@ public abstract class WidgetScreen extends Screen {
                 calculateSize();
                 calculateWidgetPositions();
 
+                double x = mc.mouseHandler.getScaledXPos(mc.getWindow());
+                double y = mc.mouseHandler.getScaledYPos(mc.getWindow());
+
                 valid = true;
-                mouseMoved(mc.mouseHandler.xpos(), mc.mouseHandler.ypos(), mc.mouseHandler.xpos(), mc.mouseHandler.ypos());
+                mouseMoved(x, y, x, y);
             }
 
             return super.render(renderer, mouseX, mouseY, delta);
